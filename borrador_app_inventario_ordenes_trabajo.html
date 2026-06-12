@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inventario Centralizado - Borrador App</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --soft-blue: #eaf2ff;
+      --soft-green: #eaf8ef;
+      --soft-orange: #fff4e5;
+      --soft-red: #feecec;
+      --radius: 18px;
+      --shadow: 0 16px 35px rgba(15, 23, 42, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: 100vh;
+    }
+
+    aside {
+      background: #0f172a;
+      color: white;
+      padding: 24px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      padding: 0 8px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #2563eb, #22c55e);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    .nav button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 13px 14px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 6px;
+    }
+
+    .nav button:hover,
+    .nav button.active {
+      background: rgba(37, 99, 235, .22);
+      color: white;
+    }
+
+    .aside-footer {
+      position: absolute;
+      bottom: 20px;
+      left: 18px;
+      right: 18px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding: 14px;
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    main {
+      padding: 28px;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 16px;
+    }
+
+    .title h2 {
+      margin: 0 0 5px;
+      font-size: 28px;
+      letter-spacing: -0.04em;
+    }
+
+    .title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .user-chip {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 13px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, .04);
+      white-space: nowrap;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: var(--primary-dark);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat .value {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .stat .trend {
+      font-size: 12px;
+      font-weight: 700;
+      width: max-content;
+      border-radius: 999px;
+      padding: 5px 9px;
+    }
+
+    .green { background: var(--soft-green); color: var(--success); }
+    .blue { background: var(--soft-blue); color: var(--primary-dark); }
+    .orange { background: var(--soft-orange); color: var(--warning); }
+    .red { background: var(--soft-red); color: var(--danger); }
+
+    .two-col {
+      grid-template-columns: 1.15fr .85fr;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-title p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn.secondary {
+      background: #eef2ff;
+      color: #1e40af;
+    }
+
+    .btn.light {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      font-weight: 800;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .badge {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-top: 8px;
+    }
+
+    .event {
+      display: grid;
+      grid-template-columns: 12px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-top: 4px;
+    }
+
+    .event strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .event span {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .screen {
+      display: none;
+      animation: fade .18s ease-in;
+    }
+
+    .screen.active { display: block; }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font: inherit;
+      background: white;
+      outline: none;
+    }
+
+    textarea { min-height: 96px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 4px #dbeafe;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    .materials {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .material-row {
+      display: grid;
+      grid-template-columns: 1.3fr .5fr .5fr .6fr;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #f8fafc;
+      font-size: 14px;
+    }
+
+    .material-row strong {
+      display: block;
+    }
+
+    .material-row span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .phone-preview {
+      width: 340px;
+      max-width: 100%;
+      margin: auto;
+      background: #111827;
+      border-radius: 34px;
+      padding: 14px;
+      box-shadow: 0 25px 50px rgba(15, 23, 42, .25);
+    }
+
+    .phone-screen {
+      background: #f8fafc;
+      border-radius: 24px;
+      overflow: hidden;
+      min-height: 640px;
+    }
+
+    .mobile-header {
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: white;
+      padding: 22px 18px;
+    }
+
+    .mobile-header small { color: #bfdbfe; }
+    .mobile-header h3 { margin: 5px 0 0; }
+
+    .mobile-body { padding: 16px; }
+
+    .mobile-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .mobile-card h4 {
+      margin: 0 0 6px;
+    }
+
+    .mobile-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .big-action {
+      width: 100%;
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 0;
+      font-weight: 800;
+      background: var(--primary);
+      color: white;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .step {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 13px;
+      min-height: 112px;
+    }
+
+    .step .num {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--soft-blue);
+      color: var(--primary-dark);
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .step span {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    @media (max-width: 1000px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        position: relative;
+        height: auto;
+      }
+      .aside-footer { position: relative; left: auto; right: auto; bottom: auto; margin-top: 20px; }
+      .stats, .two-col, .form-grid, .flow { grid-template-columns: 1fr; }
+      main { padding: 18px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .material-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="logo">I</div>
+        <div>
+          <h1>Inventario Pro</h1>
+          <span>Borrador visual MVP</span>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="active" onclick="showScreen('dashboard', this)">📊 Dashboard</button>
+        <button onclick="showScreen('ordenes', this)">🧾 Órdenes de trabajo</button>
+        <button onclick="showScreen('crear', this)">➕ Nueva orden</button>
+        <button onclick="showScreen('inventario', this)">📦 Inventario usuarios</button>
+        <button onclick="showScreen('tecnico', this)">📱 Vista técnico</button>
+        <button onclick="showScreen('movimientos', this)">🔎 Historial</button>
+      </div>
+
+      <div class="aside-footer">
+        <strong>Demo para clase en vivo</strong><br>
+        Flujo: bodega central → usuario → orden de trabajo → cierre → descuento automático.
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="title">
+          <h2 id="pageTitle">Dashboard general</h2>
+          <p id="pageSubtitle">Resumen de bodega, órdenes y materiales asignados.</p>
+        </div>
+        <div class="user-chip">
+          <div class="avatar">AD</div>
+          <div>
+            <strong>Administrador</strong><br>
+            <span style="font-size:12px;color:var(--muted);">Control total</span>
+          </div>
+        </div>
+      </div>
+
+      <section id="dashboard" class="screen active">
+        <div class="grid stats">
+          <div class="card stat">
+            <div class="label">Órdenes activas</div>
+            <div class="value">18</div>
+            <div class="trend blue">+4 programadas hoy</div>
+          </div>
+          <div class="card stat">
+            <div class="label">Stock bodega central</div>
+            <div class="value">1.284</div>
+            <div class="trend green">87% disponible</div>
+          </div>
+          <div class="card stat">
+            <div class="label">Material en técnicos</div>
+            <div class="value">426</div>
+            <div class="trend orange">Pendiente por legalizar</div>
+          </div>
+          <div class="card stat">
+            <div class="label">Alertas de bajo stock</div>
+            <div class="value">7</div>
+            <div class="trend red">Requiere compra</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="section-title">
+            <div>
+              <h3>Flujo principal del sistema</h3>
+              <p>Así funcionaría el proceso completo de control de inventario.</p>
+            </div>
+          </div>
+          <div class="flow">
+            <div class="step"><div class="num">1</div><strong>Crear orden</strong><span>El administrador crea la orden para un cliente y servicio técnico.</span></div>
+            <div class="step"><div class="num">2</div><strong>Asignar usuario</strong><span>La orden queda asociada a un técnico responsable.</span></div>
+            <div class="step"><div class="num">3</div><strong>Validar material</strong><span>El sistema revisa si el técnico tiene los insumos necesarios.</span></div>
+            <div class="step"><div class="num">4</div><strong>Cerrar servicio</strong><span>El técnico confirma lo usado y sube evidencias.</span></div>
+            <div class="step"><div class="num">5</div><strong>Descontar stock</strong><span>Al aprobarse la orden, se descuenta automáticamente del usuario.</span></div>
+          </div>
+        </div>
+
+        <div class="grid two-col">
+          <div class="card">
+            <div class="section-title">
+              <div>
+                <h3>Órdenes recientes</h3>
+                <p>Últimos servicios creados o en ejecución.</p>
+              </div>
+              <button class="btn secondary" onclick="showScreen('ordenes')">Ver todas</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Orden</th><th>Cliente</th><th>Técnico</th><th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>#OT-1024</td><td>Conjunto Altavista</td><td>Carlos M.</td><td><span class="badge orange">En proceso</span></td></tr>
+                <tr><td>#OT-1025</td><td>Hotel Central</td><td>Laura P.</td><td><span class="badge blue">Programada</span></td></tr>
+                <tr><td>#OT-1026</td><td>Clínica Norte</td><td>Andrés R.</td><td><span class="badge green">Finalizada</span></td></tr>
+                <tr><td>#OT-1027</td><td>Edificio Prado</td><td>Mateo G.</td><td><span class="badge red">Falta material</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <div>
+                <h3>Actividad reciente</h3>
+                <p>Eventos del inventario y órdenes.</p>
+              </div>
+            </div>
+            <div class="timeline">
+              <div class="event"><div class="dot"></div><div><strong>Material asignado</strong><span>Se cargaron 20 conectores a Carlos M.</span></div></div>
+              <div class="event"><div class="dot" style="background:var(--success);"></div><div><strong>Orden cerrada</strong><span>#OT-1026 descontó 1 sensor y 8 metros de cable.</span></div></div>
+              <div class="event"><div class="dot" style="background:var(--warning);"></div><div><strong>Alerta de stock</strong><span>Cable UTP quedó por debajo del mínimo permitido.</span></div></div>
+              <div class="event"><div class="dot" style="background:var(--danger);"></div><div><strong>Consumo extra</strong><span>#OT-1024 superó 20% del material estimado.</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="ordenes" class="screen">
+        <div class="card">
+          <div class="section-title">
+            <div>
+              <h3>Órdenes de trabajo</h3>
+              <p>Listado operativo para programar, ejecutar y cerrar servicios.</p>
+            </div>
+            <button class="btn" onclick="showScreen('crear')">Crear orden</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Orden</th><th>Cliente</th><th>Dirección</th><th>Fecha</th><th>Técnico</th><th>Estado</th><th>Material</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>#OT-1024</td><td>Conjunto Altavista</td><td>Cra 45 #12-80</td><td>Hoy 2:00 p.m.</td><td>Carlos M.</td><td><span class="badge orange">En proceso</span></td><td><span class="badge blue">Reservado</span></td></tr>
+              <tr><td>#OT-1025</td><td>Hotel Central</td><td>Calle 10 #41-20</td><td>Mañana 9:00 a.m.</td><td>Laura P.</td><td><span class="badge blue">Programada</span></td><td><span class="badge green">Disponible</span></td></tr>
+              <tr><td>#OT-1026</td><td>Clínica Norte</td><td>Av. Norte #77-10</td><td>Ayer 4:00 p.m.</td><td>Andrés R.</td><td><span class="badge green">Finalizada</span></td><td><span class="badge green">Descontado</span></td></tr>
+              <tr><td>#OT-1027</td><td>Edificio Prado</td><td>Calle 54 #30-11</td><td>Viernes 11:00 a.m.</td><td>Mateo G.</td><td><span class="badge red">Falta material</span></td><td><span class="badge red">Solicitud a bodega</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="crear" class="screen">
+        <div class="grid two-col">
+          <div class="card">
+            <div class="section-title">
+              <div>
+                <h3>Crear nueva orden de trabajo</h3>
+                <p>Ejemplo de formulario para el administrador.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <label>Cliente
+                <input value="Conjunto Residencial Altavista" />
+              </label>
+              <label>Tipo de servicio
+                <select>
+                  <option>Instalación técnica básica</option>
+                  <option>Mantenimiento preventivo</option>
+                  <option>Reparación correctiva</option>
+                </select>
+              </label>
+              <label>Usuario asignado
+                <select>
+                  <option>Carlos Martínez</option>
+                  <option>Laura Pérez</option>
+                  <option>Andrés Ramírez</option>
+                </select>
+              </label>
+              <label>Fecha y hora acordada
+                <input value="2026-06-12 14:00" />
+              </label>
+              <label class="full">Dirección del servicio
+                <input value="Cra 45 #12-80, Medellín" />
+              </label>
+              <label class="full">Observaciones
+                <textarea>Cliente solicita revisión general e instalación de punto adicional. Confirmar ingreso en portería.</textarea>
+              </label>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+              <button class="btn">Guardar orden</button>
+              <button class="btn secondary">Validar inventario del usuario</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <div>
+                <h3>Material estimado</h3>
+                <p>Se carga automáticamente según el tipo de servicio.</p>
+              </div>
+            </div>
+
+            <div class="materials">
+              <div class="material-row">
+                <div><strong>Cable UTP Cat 6</strong><span>SKU: MAT-001</span></div>
+                <div><strong>10</strong><span>Estimado</span></div>
+                <div><strong>mts</strong><span>Unidad</span></div>
+                <div><span class="badge green">Disponible</span></div>
+              </div>
+              <div class="material-row">
+                <div><strong>Conector RJ45</strong><span>SKU: MAT-014</span></div>
+                <div><strong>4</strong><span>Estimado</span></div>
+                <div><strong>und</strong><span>Unidad</span></div>
+                <div><span class="badge green">Disponible</span></div>
+              </div>
+              <div class="material-row">
+                <div><strong>Caja plástica</strong><span>SKU: MAT-022</span></div>
+                <div><strong>1</strong><span>Estimado</span></div>
+                <div><strong>und</strong><span>Unidad</span></div>
+                <div><span class="badge orange">Bajo stock</span></div>
+              </div>
+              <div class="material-row">
+                <div><strong>Tornillo 1/4</strong><span>SKU: MAT-031</span></div>
+                <div><strong>8</strong><span>Estimado</span></div>
+                <div><strong>und</strong><span>Unidad</span></div>
+                <div><span class="badge green">Disponible</span></div>
+              </div>
+            </div>
+
+            <div style="margin-top:16px; padding:14px; border-radius:16px; background:#f8fafc; border:1px solid var(--line); color:var(--muted); font-size:14px; line-height:1.45;">
+              <strong style="color:var(--text);">Regla demo:</strong><br>
+              Al cerrar y aprobar esta orden, el sistema descontará estos materiales del inventario del técnico asignado. Si el técnico reporta más material, se marcará como consumo extra.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="inventario" class="screen">
+        <div class="card">
+          <div class="section-title">
+            <div>
+              <h3>Inventario por usuario</h3>
+              <p>Material cargado a cada técnico desde la bodega central.</p>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Usuario</th><th>Material</th><th>Disponible</th><th>Reservado</th><th>Consumido mes</th><th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Carlos M.</td><td>Cable UTP Cat 6</td><td>35 mts</td><td>10 mts</td><td>120 mts</td><td><span class="badge green">OK</span></td></tr>
+              <tr><td>Carlos M.</td><td>Conector RJ45</td><td>18 und</td><td>4 und</td><td>52 und</td><td><span class="badge green">OK</span></td></tr>
+              <tr><td>Laura P.</td><td>Caja plástica</td><td>3 und</td><td>1 und</td><td>11 und</td><td><span class="badge orange">Bajo</span></td></tr>
+              <tr><td>Mateo G.</td><td>Sensor principal</td><td>0 und</td><td>0 und</td><td>7 und</td><td><span class="badge red">Sin stock</span></td></tr>
+              <tr><td>Andrés R.</td><td>Tornillo 1/4</td><td>60 und</td><td>8 und</td><td>180 und</td><td><span class="badge green">OK</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tecnico" class="screen">
+        <div class="grid two-col">
+          <div class="card">
+            <div class="section-title">
+              <div>
+                <h3>Vista móvil del técnico</h3>
+                <p>Así se vería en celular para ejecutar y cerrar órdenes.</p>
+              </div>
+            </div>
+            <div class="phone-preview">
+              <div class="phone-screen">
+                <div class="mobile-header">
+                  <small>Hoy · 2:00 p.m.</small>
+                  <h3>OT-1024</h3>
+                  <div style="font-size:13px; color:#dbeafe; margin-top:4px;">Conjunto Altavista</div>
+                </div>
+                <div class="mobile-body">
+                  <div class="mobile-card">
+                    <h4>📍 Dirección</h4>
+                    <p>Cra 45 #12-80, Medellín. Confirmar ingreso en portería.</p>
+                  </div>
+                  <div class="mobile-card">
+                    <h4>📦 Material esperado</h4>
+                    <p>10 mts Cable UTP · 4 conectores · 1 caja · 8 tornillos</p>
+                  </div>
+                  <div class="mobile-card">
+                    <h4>✅ Material usado</h4>
+                    <p>El técnico confirma o ajusta cantidades antes de cerrar.</p>
+                    <button class="big-action">Confirmar consumo</button>
+                  </div>
+                  <div class="mobile-card">
+                    <h4>📷 Evidencia</h4>
+                    <p>Fotos del trabajo realizado y observaciones finales.</p>
+                    <button class="big-action" style="background:#0f172a;">Subir evidencia</button>
+                  </div>
+                  <button class="big-action" style="background:var(--success);">Finalizar orden</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <div>
+                <h3>Cierre de orden</h3>
+                <p>Resumen de lo que pasaría al finalizar el servicio.</p>
+              </div>
+            </div>
+            <div class="materials">
+              <div class="material-row">
+                <div><strong>Cable UTP Cat 6</strong><span>Estimado: 10 mts</span></div>
+                <div><strong>12</strong><span>Real</span></div>
+                <div><strong>mts</strong><span>Usado</span></div>
+                <div><span class="badge orange">Extra</span></div>
+              </div>
+              <div class="material-row">
+                <div><strong>Conector RJ45</strong><span>Estimado: 4 und</span></div>
+                <div><strong>4</strong><span>Real</span></div>
+                <div><strong>und</strong><span>Usado</span></div>
+                <div><span class="badge green">OK</span></div>
+              </div>
+              <div class="material-row">
+                <div><strong>Caja plástica</strong><span>Estimado: 1 und</span></div>
+                <div><strong>1</strong><span>Real</span></div>
+                <div><strong>und</strong><span>Usado</span></div>
+                <div><span class="badge green">OK</span></div>
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <label>Observación por consumo extra
+                <textarea>Se usaron 2 metros adicionales por distancia real desde el punto de conexión hasta el equipo instalado.</textarea>
+              </label>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+              <button class="btn">Aprobar y descontar inventario</button>
+              <button class="btn light">Solicitar corrección</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="movimientos" class="screen">
+        <div class="card">
+          <div class="section-title">
+            <div>
+              <h3>Historial de movimientos</h3>
+              <p>Registro trazable de todo lo que pasa con el inventario.</p>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th><th>Tipo</th><th>Material</th><th>Cantidad</th><th>Origen</th><th>Destino/Orden</th><th>Usuario</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Hoy 1:10 p.m.</td><td><span class="badge blue">Asignación</span></td><td>Conector RJ45</td><td>20 und</td><td>Bodega central</td><td>Carlos M.</td><td>Admin</td></tr>
+              <tr><td>Hoy 3:45 p.m.</td><td><span class="badge green">Consumo</span></td><td>Cable UTP Cat 6</td><td>12 mts</td><td>Carlos M.</td><td>#OT-1024</td><td>Carlos M.</td></tr>
+              <tr><td>Ayer 5:22 p.m.</td><td><span class="badge green">Consumo</span></td><td>Sensor principal</td><td>1 und</td><td>Andrés R.</td><td>#OT-1026</td><td>Andrés R.</td></tr>
+              <tr><td>Ayer 6:10 p.m.</td><td><span class="badge orange">Ajuste</span></td><td>Caja plástica</td><td>-1 und</td><td>Laura P.</td><td>Daño reportado</td><td>Supervisor</td></tr>
+              <tr><td>Lun 9:00 a.m.</td><td><span class="badge blue">Entrada</span></td><td>Tornillo 1/4</td><td>500 und</td><td>Proveedor</td><td>Bodega central</td><td>Admin</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const titles = {
+      dashboard: ["Dashboard general", "Resumen de bodega, órdenes y materiales asignados."],
+      ordenes: ["Órdenes de trabajo", "Listado de servicios técnicos programados, en proceso y cerrados."],
+      crear: ["Crear nueva orden", "Formulario inicial para programar servicios y validar materiales."],
+      inventario: ["Inventario por usuario", "Material asignado, reservado y consumido por cada técnico."],
+      tecnico: ["Vista del técnico", "Pantalla móvil para ejecutar, reportar evidencia y cerrar órdenes."],
+      movimientos: ["Historial de movimientos", "Trazabilidad completa de entradas, asignaciones, consumos y ajustes."]
+    };
+
+    function showScreen(id, btn) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      else {
+        const all = Array.from(document.querySelectorAll('.nav button'));
+        const found = all.find(b => b.getAttribute('onclick').includes(id));
+        if (found) found.classList.add('active');
+      }
+
+      document.getElementById('pageTitle').textContent = titles[id][0];
+      document.getElementById('pageSubtitle').textContent = titles[id][1];
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+  </script>
+</body>
+</html>
